@@ -1,5 +1,5 @@
 diff --git a/node_modules/baileys/lib/Socket/messages-recv.js b/node_modules/baileys/lib/Socket/messages-recv.js
-index f2003ac..9ab1d6e 100644
+index f2003ac..3996b4f 100644
 --- a/node_modules/baileys/lib/Socket/messages-recv.js
 +++ b/node_modules/baileys/lib/Socket/messages-recv.js
 @@ -359,7 +359,16 @@ export const makeMessagesRecvSocket = (config) => {
@@ -55,12 +55,13 @@ index f2003ac..9ab1d6e 100644
      ]), {
          isWsOpen: () => ws.isOpen,
          onUnexpectedError,
-@@ -1621,6 +1642,9 @@ export const makeMessagesRecvSocket = (config) => {
+@@ -1621,6 +1642,10 @@ export const makeMessagesRecvSocket = (config) => {
      ws.on('CB:notification', async (node) => {
          await processNode('notification', node, 'handling notification', handleNotification);
      });
 +    ws.on('CB:status', async (node) => {
-+        await processNode('status', node, 'handling status', handleStatus);
++        // processNode acks ignored JIDs outside handleStatus's try: a socket closing mid-ack must not become an unhandled rejection
++        await processNode('status', node, 'acking status stanza', handleStatus).catch(error => onUnexpectedError(error, 'acking status stanza'));
 +    });
      ws.on('CB:ack,class:message', (node) => {
          handleBadAck(node).catch(error => onUnexpectedError(error, 'handling bad ack'));

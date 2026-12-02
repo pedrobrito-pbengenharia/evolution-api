@@ -16,6 +16,12 @@ COPY ./patches ./patches
 
 RUN npm ci --silent
 
+# PB: the build must fail if the Baileys patch did not apply (pairing fix + status ack + media host fix in 7.0.0)
+RUN grep -q "CB:notification,type:companion_reg_refresh" node_modules/baileys/lib/Socket/socket.js && \
+    grep -q "handleStatus" node_modules/baileys/lib/Socket/messages-recv.js && \
+    grep -q "cannot ack a message before creds.me is set" node_modules/baileys/lib/Socket/messages-recv.js && \
+    grep -q "PLACEHOLDER_MEDIA_HOST" node_modules/baileys/lib/Utils/messages-media.js
+
 COPY ./src ./src
 COPY ./public ./public
 COPY ./prisma ./prisma
